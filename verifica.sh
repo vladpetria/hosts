@@ -1,14 +1,18 @@
 #!/bin/bash
 
-cat /etc/hosts | while  read -r ip nume rest
-do
-    if [[ -z "$ip" || "$ip" == \#* ]]; then
-	continue
+verifica() {
+    # $1 = nume host, $2 = adresa IP, $3 = server DNS
+    rezultat=$(dig +short @"$3" "$1" | head -1)
+    if [ "$rezultat" = "$2" ]; then
+        echo "$1 $2 - OK"
+    else
+        echo "$1 $2 - GRESIT"
     fi
+}
 
-    ip_dns=$(nslookup "$nume" 8.8.8.8 | awk '/^Nume:/{gasit=1; next} gasit && /^Adress:/{print $2}')
-
-    if [[ "$ip" != "$ip_dns" ]]; then
-	echo "Bogus Ip for $nume in /etc/hosts!"
-    fi
-done
+while read -r ip nume rest; do
+    case "$ip" in
+        ""|\#*) continue ;;
+    esac
+    verifica "$nume" "$ip" 8.8.8.8
+done < /etc/hosts
