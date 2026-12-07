@@ -16,3 +16,5 @@ while read -r ip nume rest; do
     esac
     verifica "$nume" "$ip" 8.8.8.8
 done < /etc/hosts
+
+echo "Modificare realizata de Alexandru Bianca"
